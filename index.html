@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 1.5s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Weather backgrounds */
+        body.sunny {
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+            background: url('https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&q=80') center/cover;
+        }
+        
+        body.cloudy {
+            background: linear-gradient(180deg, #65799b 0%, #5e8b7e 100%);
+            background: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80') center/cover;
+        }
+        
+        body.rainy {
+            background: linear-gradient(180deg, #3a3d4e 0%, #5d6d7e 100%);
+            background: url('https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=1920&q=80') center/cover;
+        }
+        
+        body.night {
+            background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            background: url('https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&q=80') center/cover;
+        }
+        
+        body.stormy {
+            background: linear-gradient(180deg, #232526 0%, #414345 100%);
+            background: url('https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=1920&q=80') center/cover;
+        }
+        
+        body.snowy {
+            background: linear-gradient(180deg, #e6dada 0%, #274046 100%);
+            background: url('https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=1920&q=80') center/cover;
+        }
+        
+        body.foggy {
+            background: linear-gradient(180deg, #757f9a 0%, #d7dde8 100%);
+            background: url('https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=1920&q=80') center/cover;
+        }
+        
+        /* Dark overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+        }
+        
+        .weather-card {
+            position: relative;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 32px;
+            padding: 3rem 4rem;
+            text-align: center;
+            color: white;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .location {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .temp {
+            font-size: 6rem;
+            font-weight: 700;
+            line-height: 1;
+            margin: 1rem 0;
+        }
+        
+        .temp span {
+            font-size: 2.5rem;
+            font-weight: 400;
+            vertical-align: super;
+        }
+        
+        .condition {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+        
+        .details {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .detail {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+        
+        .weather-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .time {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-card">
+        <div class="location" id="location">Los Angeles</div>
+        <div class="weather-icon" id="icon">☀️</div>
+        <div class="temp"><span id="temp">72</span><span>°</span></div>
+        <div class="condition" id="condition">Sunny</div>
+        <div class="details">
+            <div class="detail">
+                <span class="detail-label">Humidity</span>
+                <span id="humidity">45%</span>
+            </div>
+            <div class="detail">
+                <span class="detail-label">Wind</span>
+                <span id="wind">8 mph</span>
+            </div>
+            <div class="detail">
+                <span class="detail-label">Feels Like</span>
+                <span id="feels">70°</span>
+            </div>
+        </div>
+        <div class="time" id="time"></div>
+    </div>
+
+    <script>
+        const weatherIcons = {
+            'sunny': '☀️',
+            'clear': '☀️',
+            'partly-cloudy': '⛅',
+            'cloudy': '☁️',
+            'overcast': '☁️',
+            'rain': '🌧️',
+            'rainy': '🌧️',
+            'drizzle': '🌦️',
+            'thunderstorm': '⛈️',
+            'stormy': '⛈️',
+            'snow': '❄️',
+            'snowy': '❄️',
+            'fog': '🌫️',
+            'foggy': '🌫️',
+            'mist': '🌫️',
+            'night': '🌙',
+            'night-clear': '🌙'
+        };
+        
+        const weatherClasses = {
+            'sunny': 'sunny',
+            'clear': 'sunny',
+            'partly-cloudy': 'cloudy',
+            'cloudy': 'cloudy',
+            'overcast': 'cloudy',
+            'rain': 'rainy',
+            'rainy': 'rainy',
+            'drizzle': 'rainy',
+            'thunderstorm': 'stormy',
+            'stormy': 'stormy',
+            'snow': 'snowy',
+            'snowy': 'snowy',
+            'fog': 'foggy',
+            'foggy': 'foggy',
+            'mist': 'foggy',
+            'night': 'night',
+            'night-clear': 'night'
+        };
+        
+        async function getWeather() {
+            try {
+                // Get user's location
+                const pos = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, () => resolve({ coords: { latitude: 34.05, longitude: -118.25 } }));
+                });
+                
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                
+                // Get location name
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&count=1`);
+                const geoData = await geoRes.json();
+                const city = geoData.results?.[0]?.name || 'Unknown';
+                
+                // Get weather
+                const weatherRes = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
+                );
+                const data = await weatherRes.json();
+                
+                const current = data.current;
+                const temp = Math.round(current.temperature_2m);
+                const humidity = current.relative_humidity_2m;
+                const wind = Math.round(current.wind_speed_10m);
+                const feels = Math.round(current.apparent_temperature);
+                const code = current.weather_code;
+                
+                // Map weather code to condition
+                const weatherMap = {
+                    0: { condition: 'Clear', type: 'clear' },
+                    1: { condition: 'Mainly Clear', type: 'clear' },
+                    2: { condition: 'Partly Cloudy', type: 'partly-cloudy' },
+                    3: { condition: 'Overcast', type: 'overcast' },
+                    45: { condition: 'Foggy', type: 'fog' },
+                    48: { condition: 'Foggy', type: 'fog' },
+                    51: { condition: 'Drizzle', type: 'drizzle' },
+                    53: { condition: 'Drizzle', type: 'drizzle' },
+                    55: { condition: 'Drizzle', type: 'drizzle' },
+                    61: { condition: 'Rainy', type: 'rain' },
+                    63: { condition: 'Rainy', type: 'rain' },
+                    65: { condition: 'Heavy Rain', type: 'rain' },
+                    71: { condition: 'Snowy', type: 'snow' },
+                    73: { condition: 'Snowy', type: 'snow' },
+                    75: { condition: 'Heavy Snow', type: 'snow' },
+                    80: { condition: 'Rain Showers', type: 'rain' },
+                    81: { condition: 'Rain Showers', type: 'rain' },
+                    82: { condition: 'Rain Showers', type: 'rain' },
+                    95: { condition: 'Thunderstorm', type: 'thunderstorm' },
+                    96: { condition: 'Thunderstorm', type: 'thunderstorm' },
+                    99: { condition: 'Thunderstorm', type: 'thunderstorm' }
+                };
+                
+                const weather = weatherMap[code] || { condition: 'Unknown', type: 'cloudy' };
+                
+                // Check time for night
+                const hour = new Date().getHours();
+                const isNight = hour < 6 || hour > 20;
+                if (isNight && weather.type === 'clear') {
+                    weather.type = 'night';
+                    weather.condition = 'Clear Night';
+                }
+                
+                // Update UI
+                document.getElementById('location').textContent = city;
+                document.getElementById('temp').textContent = temp;
+                document.getElementById('condition').textContent = weather.condition;
+                document.getElementById('humidity').textContent = humidity + '%';
+                document.getElementById('wind').textContent = wind + ' mph';
+                document.getElementById('feels').textContent = feels + '°';
+                document.getElementById('icon').textContent = weatherIcons[weather.type] || '☀️';
+                
+                // Set background class
+                document.body.className = weatherClasses[weather.type] || 'cloudy';
+                
+                // Update time
+                const now = new Date();
+                document.getElementById('time').textContent = 'Updated ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+            } catch (e) {
+                console.error(e);
+                // Fallback to LA
+                document.getElementById('location').textContent = 'Los Angeles';
+                document.getElementById('temp').textContent = '72';
+                document.getElementById('condition').textContent = 'Sunny';
+                document.body.className = 'sunny';
+            }
+        }
+        
+        getWeather();
+        
+        // Refresh every 10 minutes
+        setInterval(getWeather, 600000);
+    </script>
+</body>
+</html>
